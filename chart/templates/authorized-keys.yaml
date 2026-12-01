@@ -1,0 +1,21 @@
+# The pod's authorized_keys: the PUBLIC half of the SSH keypair that ESO
+# generates in the platform (gitops services/platform/authentik/secret,
+# claude-ssh.yaml) and pushes to OpenBao. authentik's RAC endpoint holds the
+# private half (infrastructure 14-sso/managed/rac.tf). Nothing to create by hand.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ .Values.authorizedKeysSecret }}
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: openbao
+    kind: ClusterSecretStore
+  target:
+    name: {{ .Values.authorizedKeysSecret }}
+    creationPolicy: Owner
+  data:
+    - secretKey: authorized_keys
+      remoteRef:
+        key: apps/claude-remote/eso-generated
+        property: publicKey
