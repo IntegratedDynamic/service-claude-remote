@@ -1,0 +1,59 @@
+# The SSH keypair of this pod, generated HERE and pushed to OpenBao ONCE, so the
+# service owns it and OpenBao still knows it (the platform reads it from there:
+# the private half goes to authentik's RAC endpoint through the authentik-managed
+# Workspace, which tolerates it not existing yet).
+#   wave 0  SSHKey generator -> local Secret
+#   wave 1  PushSecret to OpenBao, IfNotExists (a later regeneration of the local
+#           Secret never replaces the stored key)
+#   wave 2  authorized-keys.yaml reads the public half back
+# ed25519: authentik's guacd reads its OpenSSH format, and the pod's sshd accepts
+# it without legacy ssh-rsa/SHA-1 signatures.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: SSHKey
+metadata:
+  name: {{ .Release.Name }}-ssh
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  keyType: ed25519
+  comment: {{ .Release.Name }}-rac
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ .Release.Name }}-ssh-generated
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  refreshInterval: 1h
+  target:
+    name: {{ .Release.Name }}-ssh-generated
+    creationPolicy: Owner
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: SSHKey
+          name: {{ .Release.Name }}-ssh
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: {{ .Release.Name }}-ssh
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  refreshInterval: 1h
+  updatePolicy: IfNotExists
+  deletionPolicy: None
+  secretStoreRefs:
+    - name: {{ .Values.ssh.clusterSecretStoreName }}
+      kind: ClusterSecretStore
+  selector:
+    secret:
+      name: {{ .Release.Name }}-ssh-generated
+  data:
+    - conversionStrategy: None
+      match:
+        remoteRef:
+          remoteKey: {{ .Values.ssh.openbaoPath }}
