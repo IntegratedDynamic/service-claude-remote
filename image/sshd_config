@@ -10,6 +10,11 @@ PasswordAuthentication no
 KbdInteractiveAuthentication no
 PubkeyAuthentication yes
 AuthorizedKeysFile /etc/ssh-authorized/authorized_keys
+# The key file is a Kubernetes Secret volume: read-only, written only by the kubelet.
+# With the pod's fsGroup its directory is group-writable, which StrictModes refuses
+# ("bad ownership or modes for directory /etc/ssh-authorized", seen live) and no
+# volume setting can change. Nothing in the container can write there.
+StrictModes no
 AllowUsers claude
 PermitRootLogin no
 X11Forwarding no
