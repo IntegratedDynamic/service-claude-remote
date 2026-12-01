@@ -13,6 +13,12 @@ mkdir -p "$HOME/.ssh-host" "$HOME/.config/claude-remote"
 chmod 700 "$HOME/.ssh-host"
 [ -f "$HOME/.ssh-host/ssh_host_ed25519_key" ] || \
   ssh-keygen -q -t ed25519 -N '' -f "$HOME/.ssh-host/ssh_host_ed25519_key"
+# At EVERY start, not only after generation: the pod's fsGroup makes the kubelet
+# re-apply group-write on the whole volume at each mount, and sshd refuses a private
+# host key that is not 0600 ("Permissions 0660 ... are too open", seen live after the
+# first restart). We own the file, so the chmod is allowed.
+chmod 600 "$HOME/.ssh-host/ssh_host_ed25519_key"
+chmod 644 "$HOME/.ssh-host/ssh_host_ed25519_key.pub"
 
 # The shell an SSH session gets is a login shell: hand it the pod env it needs.
 cat > "$HOME/.profile" <<'EOF'
