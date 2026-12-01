@@ -1,0 +1,22 @@
+# Unprivileged sshd (runs as `claude`, port 2222). Key auth only; the only key
+# allowed is the one mounted at /etc/ssh-authorized/authorized_keys, i.e. the
+# keypair the authentik RAC endpoint uses. Nothing is reachable from outside the
+# cluster: the Service is ClusterIP and a NetworkPolicy limits who can connect.
+Port 2222
+HostKey /home/claude/.ssh-host/ssh_host_ed25519_key
+PidFile /tmp/sshd.pid
+UsePAM no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthorizedKeysFile /etc/ssh-authorized/authorized_keys
+AllowUsers claude
+PermitRootLogin no
+X11Forwarding no
+AllowTcpForwarding no
+AllowAgentForwarding no
+PermitTTY yes
+# tmux/claude need the pod's environment, not sshd's empty one.
+PermitUserEnvironment no
+ClientAliveInterval 60
+ClientAliveCountMax 3

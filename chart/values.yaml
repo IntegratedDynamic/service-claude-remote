@@ -1,0 +1,38 @@
+image:
+  repository: ghcr.io/integrateddynamic/service-claude-remote   # built from ../image
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+# Name shown in claude.ai/code and the Claude app for this machine.
+remoteControlName: claude-pod
+
+persistence:
+  size: 5Gi
+  storageClassName: ""   # cluster default
+
+resources:
+  requests: {cpu: 100m, memory: 512Mi}
+  limits: {memory: 2Gi}
+
+# Secret holding `authorized_keys` (the PUBLIC half of the key the authentik RAC
+# endpoint presents). Created out of band / by ESO; never in this repo.
+authorizedKeysSecret: claude-ssh-authorized
+
+# Who may open a TCP connection to sshd. Default: the RAC outpost's pods only.
+networkPolicy:
+  enabled: true
+  sshFrom:
+    namespace: authentik
+    podLabels:
+      app.kubernetes.io/name: authentik-outpost-rac   # adjust to the outpost's real labels
+  # Claude + Remote Control only need DNS and outbound HTTPS.
+  egressHttps: true
+
+# Optional second path: join the headscale tailnet (tag:claude) so `ssh` from a
+# laptop works too, authenticated by headscale/authentik instead of RAC.
+tailscale:
+  enabled: false
+  image: ghcr.io/tailscale/tailscale:v1.84.0
+  loginServer: https://headscale.staging.scalepack.fr
+  hostname: claude-pod
+  authKeySecret: claude-tailscale-authkey   # key `authkey`: tagged, reusable preauth key

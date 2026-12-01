@@ -1,0 +1,8 @@
+apiVersion: v2
+name: service-claude-remote
+description: >-
+  A Claude Code pod for Remote Control, reachable over SSH only through
+  authentik's RAC (browser terminal) and, optionally, the headscale tailnet.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

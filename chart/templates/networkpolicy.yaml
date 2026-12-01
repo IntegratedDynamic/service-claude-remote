@@ -1,0 +1,33 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: claude-remote
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.sshFrom.namespace }}
+          podSelector:
+            matchLabels: {{- toYaml .Values.networkPolicy.sshFrom.podLabels | nindent 14 }}
+      ports:
+        - {port: 2222, protocol: TCP}
+  egress:
+    - ports:   # DNS
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+    {{- if .Values.networkPolicy.egressHttps }}
+    - to:      # claude.ai / api.anthropic.com / npm / git over HTTPS; no cluster-internal ranges
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10]
+      ports:
+        - {port: 443, protocol: TCP}
+    {{- end }}
+{{- end }}

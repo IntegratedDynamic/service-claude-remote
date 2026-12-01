@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: claude-remote
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  serviceName: {{ .Release.Name }}
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: claude-remote
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: claude-remote
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      automountServiceAccountToken: false   # Claude gets no Kubernetes API access
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: claude
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - {name: RC_NAME, value: {{ .Values.remoteControlName | quote }}}
+          ports:
+            - {name: ssh, containerPort: 2222}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          readinessProbe:
+            tcpSocket: {port: ssh}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - {name: home, mountPath: /home/claude}
+            - {name: authorized-keys, mountPath: /etc/ssh-authorized, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+        {{- if .Values.tailscale.enabled }}
+        - name: tailscale
+          image: {{ .Values.tailscale.image }}
+          env:
+            - {name: TS_USERSPACE, value: "true"}
+            - {name: TS_STATE_DIR, value: /var/lib/tailscale}
+            - {name: TS_HOSTNAME, value: {{ .Values.tailscale.hostname | quote }}}
+            - {name: TS_EXTRA_ARGS, value: "--login-server={{ .Values.tailscale.loginServer }} --ssh"}
+            - name: TS_AUTHKEY
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.tailscale.authKeySecret }}, key: authkey}
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: ts-state, mountPath: /var/lib/tailscale}
+        {{- end }}
+      volumes:
+        - name: authorized-keys
+          secret:
+            secretName: {{ .Values.authorizedKeysSecret }}
+            defaultMode: 0444
+        - name: tmp
+          emptyDir: {}
+        {{- if .Values.tailscale.enabled }}
+        - name: ts-state
+          emptyDir: {}
+        {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: home
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.persistence.storageClassName }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.persistence.size }}

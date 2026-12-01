@@ -1,0 +1,4 @@
+*.pem
+id_*
+*.key
+.env
