@@ -2,6 +2,11 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: {{ .Release.Name }}
+  annotations:
+    # After the SSH keypair is generated (0), pushed (1) and its public half read
+    # back as `claude-ssh-authorized` (2): the pod mounts that Secret. In wave 0 the
+    # sync waited for a pod that waited for a Secret a later wave creates.
+    argocd.argoproj.io/sync-wave: "3"
   labels:
     app.kubernetes.io/name: claude-remote
     app.kubernetes.io/instance: {{ .Release.Name }}
