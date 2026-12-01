@@ -1,7 +1,7 @@
 image:
   repository: ghcr.io/integrateddynamic/service-claude-remote   # built from ../image
-  tag: "sha-962d95a"
-  pullPolicy: IfNotPresent
+  tag: latest   # built from main by .github/workflows/image.yml
+  pullPolicy: Always
 
 # Name shown in claude.ai/code and the Claude app for this machine.
 remoteControlName: claude-pod

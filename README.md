@@ -34,8 +34,10 @@ endpoint: the gitops `crossplane-config` merges it into the authentik-managed Wo
 `14-sso/managed/rac.tf` creates the endpoint only once it is a real key. On a cold start the tile
 therefore shows up a few minutes after the service is deployed (the Workspace polls every ~10 min).
 
-The image is built by `.github/workflows/image.yml`; set `image.tag` in `chart/values.yaml` to the
-`sha-…` tag it publishes (and make the ghcr package public).
+The image is built from `main` by `.github/workflows/image.yml` and the chart follows `latest`
+(`pullPolicy: Always`): no tag to bump. A new image does not restart the pod by itself (the chart did not
+change, so ArgoCD sees nothing): roll it yourself when you want it, the login and the tmux session
+state live on the PVC. The ghcr package must be public.
 
 ## First login (yours)
 
