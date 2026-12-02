@@ -33,6 +33,11 @@ ssh:
 githubApp:
   openbaoPath: apps/service-claude-remote/credentials
   secretName: service-claude-remote-github-app
+  # Namespaced access: the SecretStore in templates/github-app-store.yaml logs in
+  # with this role (infra, 11-secrets/openbao/managed). Not the cluster-wide store.
+  openbao:
+    address: http://openbao.openbao.svc:8200
+    role: service-claude-remote
 
 # Secret holding `authorized_keys` (the PUBLIC half), built from OpenBao.
 authorizedKeysSecret: claude-ssh-authorized

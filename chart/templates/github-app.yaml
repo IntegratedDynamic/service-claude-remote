@@ -11,8 +11,8 @@ metadata:
 spec:
   refreshInterval: 1h
   secretStoreRef:
-    name: {{ .Values.ssh.clusterSecretStoreName }}
-    kind: ClusterSecretStore
+    name: openbao-app
+    kind: SecretStore
   target:
     name: {{ .Values.githubApp.secretName }}
     creationPolicy: Owner
