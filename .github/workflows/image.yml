@@ -45,7 +45,8 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Only main writes the cache (PR runs have no actions write scope): PRs read it.
+          cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
   chart:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
