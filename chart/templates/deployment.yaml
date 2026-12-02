@@ -24,7 +24,10 @@ spec:
         app.kubernetes.io/name: claude-remote
         app.kubernetes.io/instance: {{ .Release.Name }}
     spec:
-      automountServiceAccountToken: false   # Claude gets no Kubernetes API access
+      # The Kubernetes MCP server runs as this ServiceAccount. Its rights are read-only,
+      # bound in the gitops repo (claude-remote-rbac, the built-in `view` ClusterRole).
+      serviceAccountName: {{ .Values.mcp.serviceAccount }}
+      automountServiceAccountToken: true
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

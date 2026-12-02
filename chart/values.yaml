@@ -35,6 +35,12 @@ ssh:
   openbaoPath: apps/service-claude-remote/eso-generated
   clusterSecretStoreName: openbao
 
+# ServiceAccount of the pod. Its read-only rights are bound by the gitops repo
+# (services/platform/claude-remote-rbac), not here: cluster-scoped objects are
+# not allowed in the service-* AppProject.
+mcp:
+  serviceAccount: claude-remote-mcp
+
 # GitHub App the pod uses for git over HTTPS (templates/github-app.yaml). The
 # OpenBao object holds app-id, installation-id and private-key.
 githubApp:

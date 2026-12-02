@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "kubernetes": {
+      "command": "mcp-server-kubernetes",
+      "args": [],
+      "env": {}
+    }
+  }
+}
