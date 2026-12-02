@@ -3,6 +3,9 @@ image:
   tag: latest   # built from main by .github/workflows/image.yml
   pullPolicy: Always
 
+# Environment name shown in claude.ai/code (the machine, shared by all pods).
+remoteControlName: claude-pod
+
 # Each pod is ephemeral and starts a new Remote Control session (named after the
 # pod). Set to a session ID to resume that session instead (`claude remote-control
 # --session-id`). Empty = new session.
