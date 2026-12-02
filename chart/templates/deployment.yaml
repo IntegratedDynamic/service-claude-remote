@@ -51,6 +51,7 @@ spec:
           volumeMounts:
             - {name: home, mountPath: /home/claude}
             - {name: authorized-keys, mountPath: /etc/ssh-authorized, readOnly: true}
+            - {name: github-app, mountPath: /etc/github-app, readOnly: true}
             - {name: tmp, mountPath: /tmp}
         {{- if .Values.tailscale.enabled }}
         - name: tailscale
@@ -79,6 +80,10 @@ spec:
           secret:
             secretName: {{ .Values.authorizedKeysSecret }}
             defaultMode: 0444
+        - name: github-app
+          secret:
+            secretName: {{ .Values.githubApp.secretName }}
+            defaultMode: 0440
         - name: tmp
           emptyDir: {}
         {{- if .Values.tailscale.enabled }}

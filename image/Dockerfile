@@ -19,7 +19,9 @@ RUN usermod -l claude -d /home/claude -m node \
 
 COPY sshd_config /etc/ssh-claude/sshd_config
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod 0755 /usr/local/bin/entrypoint.sh
+COPY gh-app-token.js /usr/local/bin/gh-app-token.js
+COPY gh-app-git-credential.sh /usr/local/bin/gh-app-git-credential.sh
+RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/gh-app-token.js /usr/local/bin/gh-app-git-credential.sh
 
 USER claude
 WORKDIR /home/claude

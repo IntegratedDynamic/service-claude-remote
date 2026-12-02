@@ -1,0 +1,21 @@
+# GitHub App credentials of the pods (kv/apps/service-claude-remote/credentials,
+# Terraform-owned in the infra repo's 11-secrets/openbao/managed): app-id,
+# installation-id and the PEM private key. Mounted in the pod at /etc/github-app,
+# read by gh-app-token.js to mint short-lived installation tokens.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ .Values.githubApp.secretName }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: {{ .Values.ssh.clusterSecretStoreName }}
+    kind: ClusterSecretStore
+  target:
+    name: {{ .Values.githubApp.secretName }}
+    creationPolicy: Owner
+  dataFrom:
+    - extract:
+        key: {{ .Values.githubApp.openbaoPath }}

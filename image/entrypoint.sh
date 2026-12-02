@@ -26,6 +26,12 @@ export PATH="/usr/local/bin:$PATH"
 cd "$HOME/work" 2>/dev/null || true
 EOF
 mkdir -p "$HOME/work"
+# git over HTTPS to the IntegratedDynamic repos: the GitHub App mints a 1h token on
+# each request (gh-app-git-credential.sh), so nothing long-lived is stored. Commits
+# are attributed to the pod, not to a person.
+git config --global credential.https://github.com.helper '!/usr/local/bin/gh-app-git-credential.sh'
+git config --global user.name "claude-remote"
+git config --global user.email "claude-remote@users.noreply.github.com"
 
 /usr/sbin/sshd -D -e -f /etc/ssh-claude/sshd_config &
 SSHD_PID=$!
