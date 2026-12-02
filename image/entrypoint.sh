@@ -37,9 +37,13 @@ trap 'kill $SSHD_PID 2>/dev/null || true' TERM INT
 # RC_RESUME_SESSION_ID is set, in which case that session is reattached.
 RC_ARGS=""
 [ -n "${RC_RESUME_SESSION_ID:-}" ] && RC_ARGS="--session-id $RC_RESUME_SESSION_ID"
+# Remote Control ties its session to the working directory: a new directory means
+# a new session. One directory per pod start, so each start is its own session.
+RC_DIR="$HOME/work/$(hostname)"
+mkdir -p "$RC_DIR"
 while kill -0 "$SSHD_PID" 2>/dev/null; do
   if [ -s "$HOME/.claude/.credentials.json" ] && ! tmux has-session -t rc 2>/dev/null; then
-    tmux new-session -d -s rc -c "$HOME/work" "claude remote-control $RC_ARGS"
+    tmux new-session -d -s rc -c "$RC_DIR" "claude remote-control $RC_ARGS"
   fi
   sleep 15
 done
