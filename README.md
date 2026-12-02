@@ -17,7 +17,7 @@ Service is ClusterIP, and a NetworkPolicy lets only the RAC outpost reach sshd.
 | Path | What |
 | --- | --- |
 | `image/` | Dockerfile (Node 22 + `@anthropic-ai/claude-code` + sshd + tmux), unprivileged sshd, entrypoint |
-| `chart/` | Deployment (ephemeral pod, PVC on `/home/claude` keeps the login and SSH host key), Service, NetworkPolicy, optional tailscale sidecar |
+| `chart/` | Deployment (1 replica, `Recreate`: the old pod stops before the new one starts, one pod at a time on the RWO volume), a separate PVC on `/home/claude` that keeps the login and SSH host key (`persistence.existingClaim` reuses an existing one instead of creating `<release>-home`), Service, NetworkPolicy, optional tailscale sidecar |
 | (infra repo) `14-sso/managed/rac.tf` | RAC provider, SSH endpoint, application, group binding, RAC outpost |
 
 ## Deploy
@@ -48,11 +48,26 @@ claude            # /login → subscription account, finish in your browser
 exit
 ```
 
-From then on the entrypoint starts `claude remote-control` in tmux session `rc` on every
-pod start, as a new Remote Control session named after the pod, and keeps it alive. Use
-claude.ai/code or the Claude app for everyday work; SSH is only for `/login`.
-To reattach an older session, set `resumeSessionId` in the chart values (sets
-`RC_RESUME_SESSION_ID`, passed as `--session-id`).
+This is the only manual step. The login lands in `~/.claude/` on the PVC, so it
+survives pod restarts. There is no autostart file or flag: every 15 s the entrypoint
+checks that `~/.claude/.credentials.json` exists and that tmux session `rc` is not
+running, and if so starts `claude remote-control` in it. So Remote Control starts by
+itself on every pod start once you have logged in, and is restarted if it exits.
+Use claude.ai/code or the Claude app for everyday work; SSH is only for `/login`.
+
+## Remote sessions
+
+- **One session per pod start.** Remote Control ties a session to its working
+  directory, and the entrypoint uses `~/work/<pod hostname>`, a new directory for each pod.
+- **Environment `claude-pod`.** `remoteControlName` in the chart values, passed as
+  `--name`.
+- **Permissions**: `image/managed-settings.json`, copied into the image as
+  `/etc/claude-code/managed-settings.json` (root-owned, outside the PVC, so user settings
+  cannot override it). Permission mode: `remoteControl.permissionMode` (default `auto`),
+  passed as `--permission-mode`.
+- **Context**: `image/CLAUDE.md`, copied as `/etc/claude-code/CLAUDE.md` (managed memory).
+- **Resume**: set `resumeSessionId` in the chart values to reattach an existing session
+  instead of starting a new one (sets `RC_RESUME_SESSION_ID`, passed as `--session-id`).
 
 ## Open points to verify live
 
