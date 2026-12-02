@@ -27,6 +27,8 @@ RUN mkdir -p /etc/claude-code
 COPY managed-settings.json /etc/claude-code/managed-settings.json
 # Managed MCP config: the servers available to the sessions (Grafana, #32).
 COPY mcp.json /etc/claude-code/managed-mcp.json
+# Skills of the sessions (image/skills), installed into ~/.claude/skills by the entrypoint.
+COPY skills /usr/local/share/claude-skills
 # Managed memory: the description of this environment and of the worker role.
 COPY CLAUDE.md /etc/claude-code/CLAUDE.md
 # Grafana MCP server (read-only through the Viewer token, see #32): pinned release,

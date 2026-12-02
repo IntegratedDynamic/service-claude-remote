@@ -26,6 +26,10 @@ export PATH="/usr/local/bin:$PATH"
 cd "$HOME/work" 2>/dev/null || true
 EOF
 mkdir -p "$HOME/work"
+# Skills come from the image, not the PVC: copy them at every start, so a skill
+# change is a PR. Skills added by hand on the PVC are left alone.
+mkdir -p "$HOME/.claude/skills"
+cp -r /usr/local/share/claude-skills/. "$HOME/.claude/skills/"
 # git over HTTPS to the IntegratedDynamic repos: the GitHub App mints a 1h token on
 # each request (gh-app-git-credential.sh), so nothing long-lived is stored. Commits
 # are attributed to the pod, not to a person.
