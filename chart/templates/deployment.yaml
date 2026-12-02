@@ -52,8 +52,29 @@ spec:
           volumeMounts:
             - {name: home, mountPath: /home/claude}
             - {name: authorized-keys, mountPath: /etc/ssh-authorized, readOnly: true}
-            - {name: github-app, mountPath: /etc/github-app, readOnly: true}
+            # No App secret here (#28): tokens come from the gh-app-token sidecar's socket.
+            - {name: gh-app-socket, mountPath: /run/gh-app}
             - {name: tmp, mountPath: /tmp}
+        # Holds the GitHub App private key and mints installation tokens for the claude
+        # container over a unix socket (image/gh-app-token.js serve). Root, so it can read
+        # the 0400 secret file the claude uid cannot; no capabilities, no escalation.
+        - name: gh-app-token
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: [node, /usr/local/bin/gh-app-token.js, serve]
+          env:
+            - {name: GH_APP_SOCKET, value: /run/gh-app/token.sock}
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false   # overrides the pod-level runAsNonRoot for this container only
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - {name: github-app, mountPath: /etc/github-app, readOnly: true}
+            - {name: gh-app-socket, mountPath: /run/gh-app}
         {{- if .Values.tailscale.enabled }}
         - name: tailscale
           image: {{ .Values.tailscale.image }}
@@ -84,7 +105,10 @@ spec:
         - name: github-app
           secret:
             secretName: {{ .Values.githubApp.secretName }}
-            defaultMode: 0440
+            # Owner (root) only: the pod's fsGroup gives the claude uid the file's group.
+            defaultMode: 0400
+        - name: gh-app-socket
+          emptyDir: {}
         - name: tmp
           emptyDir: {}
         {{- if .Values.tailscale.enabled }}

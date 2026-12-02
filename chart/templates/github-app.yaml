@@ -1,7 +1,8 @@
 # GitHub App credentials of the pods (kv/apps/service-claude-remote/credentials,
 # Terraform-owned in the infra repo's 11-secrets/openbao/managed): app-id,
-# installation-id and the PEM private key. Mounted in the pod at /etc/github-app,
-# read by gh-app-token.js to mint short-lived installation tokens.
+# installation-id and the PEM private key. Mounted (mode 0400) at /etc/github-app in
+# the gh-app-token sidecar only, whose `gh-app-token.js serve` mints short-lived
+# installation tokens for the claude container over a unix socket (#28).
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:

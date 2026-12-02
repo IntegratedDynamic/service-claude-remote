@@ -30,3 +30,5 @@ truth for those pods.
 - `image/entrypoint.sh`: starts sshd and the Remote Control session in tmux.
 - `image/managed-settings.json`: permission policy, copied to `/etc/claude-code/`.
 - `image/gh-app-token.js`, `image/gh-app-git-credential.sh`: App token and git helper.
+  `serve` mode runs in the `gh-app-token` sidecar, the only container that mounts the
+  App secret; the claude container gets tokens from it over `/run/gh-app/token.sock`.
