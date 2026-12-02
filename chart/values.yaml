@@ -28,6 +28,12 @@ ssh:
   openbaoPath: apps/service-claude-remote/eso-generated
   clusterSecretStoreName: openbao
 
+# GitHub App the pod uses for git over HTTPS (templates/github-app.yaml). The
+# OpenBao object holds app-id, installation-id and private-key.
+githubApp:
+  openbaoPath: apps/service-claude-remote/credentials
+  secretName: service-claude-remote-github-app
+
 # Secret holding `authorized_keys` (the PUBLIC half), built from OpenBao.
 authorizedKeysSecret: claude-ssh-authorized
 
