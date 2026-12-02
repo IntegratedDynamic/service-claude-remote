@@ -1,7 +1,7 @@
 #!/bin/sh
 # PID 1 is tini. This script: host key on the PVC, sshd in the background, then
-# a supervisor loop that keeps `claude remote-control` alive in tmux — but only
-# once a human has logged in and opted in (see README, "First login").
+# a supervisor loop that keeps `claude remote-control` alive in tmux, once a human
+# has logged in (see README, "First login").
 set -eu
 
 HOME=/home/claude
@@ -31,14 +31,15 @@ mkdir -p "$HOME/work"
 SSHD_PID=$!
 trap 'kill $SSHD_PID 2>/dev/null || true' TERM INT
 
-# Remote Control needs (1) a subscription login, done by a human once, and (2)
-# the opt-in flag below. Without both, the pod just serves SSH.
-AUTOSTART="$HOME/.config/claude-remote/autostart"
+# Remote Control needs a subscription login, done by a human once over SSH
+# (`claude`, then `/login`). Without it the pod just serves SSH. Each pod start
+# is a new Remote Control session, named after the pod (hostname), unless
+# RC_RESUME_SESSION_ID is set, in which case that session is reattached.
+RC_ARGS=""
+[ -n "${RC_RESUME_SESSION_ID:-}" ] && RC_ARGS="--session-id $RC_RESUME_SESSION_ID"
 while kill -0 "$SSHD_PID" 2>/dev/null; do
-  if [ -f "$AUTOSTART" ] && [ -s "$HOME/.claude/.credentials.json" ] \
-     && ! tmux has-session -t rc 2>/dev/null; then
-    tmux new-session -d -s rc -c "$HOME/work" \
-      "claude remote-control --name \"${RC_NAME:-claude-pod}\""
+  if [ -s "$HOME/.claude/.credentials.json" ] && ! tmux has-session -t rc 2>/dev/null; then
+    tmux new-session -d -s rc -c "$HOME/work" "claude remote-control $RC_ARGS"
   fi
   sleep 15
 done

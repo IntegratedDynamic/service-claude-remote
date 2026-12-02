@@ -3,12 +3,16 @@ image:
   tag: latest   # built from main by .github/workflows/image.yml
   pullPolicy: Always
 
-# Name shown in claude.ai/code and the Claude app for this machine.
-remoteControlName: claude-pod
+# Each pod is ephemeral and starts a new Remote Control session (named after the
+# pod). Set to a session ID to resume that session instead (`claude remote-control
+# --session-id`). Empty = new session.
+resumeSessionId: ""
 
 persistence:
   size: 5Gi
   storageClassName: ""   # cluster default
+  # Reuse an existing PVC instead of creating one (keeps an existing login).
+  existingClaim: home-service-claude-remote-0
 
 resources:
   requests: {cpu: 100m, memory: 512Mi}
