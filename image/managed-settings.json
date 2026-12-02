@@ -21,7 +21,8 @@
       "Bash(jq:*)",
       "Bash(echo:*)",
       "Bash(pwd)",
-      "Bash(tmux:*)"
+      "Bash(tmux:*)",
+      "mcp__grafana"
     ],
     "deny": [
       "Read(/etc/github-app/**)",

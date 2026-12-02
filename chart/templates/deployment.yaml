@@ -37,6 +37,12 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
             - {name: RC_NAME, value: {{ .Values.remoteControlName | quote }}}
+            # Grafana MCP server (managed MCP config in image/mcp.json). optional: the pod
+            # still starts, without the Grafana server, until the secret is synced.
+            - name: GRAFANA_URL
+              valueFrom: {secretKeyRef: {name: {{ .Values.grafana.secretName }}, key: grafana-url, optional: true}}
+            - name: GRAFANA_API_KEY
+              valueFrom: {secretKeyRef: {name: {{ .Values.grafana.secretName }}, key: grafana-token, optional: true}}
             - {name: RC_PERMISSION_MODE, value: {{ .Values.remoteControl.permissionMode | quote }}}
             {{- with .Values.resumeSessionId }}
             - {name: RC_RESUME_SESSION_ID, value: {{ . | quote }}}

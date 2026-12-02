@@ -22,6 +22,15 @@ spec:
     - ports:   # DNS
         - {port: 53, protocol: UDP}
         - {port: 53, protocol: TCP}
+    # Grafana MCP server: the in-cluster Grafana pods, on their container port.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.grafana.namespace }}
+          podSelector:
+            matchLabels: {{- toYaml .Values.grafana.podLabels | nindent 14 }}
+      ports:
+        - {port: {{ .Values.grafana.port }}, protocol: TCP}
     {{- if .Values.networkPolicy.egressHttps }}
     - to:      # claude.ai / api.anthropic.com / npm / git over HTTPS; no cluster-internal ranges
         - ipBlock:
