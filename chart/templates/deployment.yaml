@@ -36,6 +36,7 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
+            - {name: RC_NAME, value: {{ .Values.remoteControlName | quote }}}
             {{- with .Values.resumeSessionId }}
             - {name: RC_RESUME_SESSION_ID, value: {{ . | quote }}}
             {{- end }}
