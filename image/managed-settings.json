@@ -29,7 +29,26 @@
       "Read(/home/claude/.claude/.credentials.json)",
       "Read(/home/claude/.ssh-host/**)",
       "Bash(kubectl:*)",
-      "Bash(sudo:*)"
+      "Bash(sudo:*)",
+      "mcp__grafana__add_activity_to_incident",
+      "mcp__grafana__alerting_manage_routing",
+      "mcp__grafana__alerting_routing_write",
+      "mcp__grafana__alerting_rules_write",
+      "mcp__grafana__alerting_silences_write",
+      "mcp__grafana__create_annotation",
+      "mcp__grafana__create_datasource",
+      "mcp__grafana__create_folder",
+      "mcp__grafana__create_incident",
+      "mcp__grafana__create_snapshot",
+      "mcp__grafana__delete_annotation",
+      "mcp__grafana__delete_snapshot",
+      "mcp__grafana__install_plugin",
+      "mcp__grafana__update_alert_group",
+      "mcp__grafana__update_annotation",
+      "mcp__grafana__update_datasource",
+      "mcp__grafana__update_dashboard",
+      "mcp__grafana__update_incident",
+      "mcp__grafana__grafana_api_request"
     ]
   }
 }
