@@ -1,18 +1,19 @@
 apiVersion: apps/v1
-kind: StatefulSet
+kind: Deployment
 metadata:
   name: {{ .Release.Name }}
   annotations:
     # After the SSH keypair is generated (0), pushed (1) and its public half read
-    # back as `claude-ssh-authorized` (2): the pod mounts that Secret. In wave 0 the
-    # sync waited for a pod that waited for a Secret a later wave creates.
+    # back as `claude-ssh-authorized` (2): the pod mounts that Secret.
     argocd.argoproj.io/sync-wave: "3"
   labels:
     app.kubernetes.io/name: claude-remote
     app.kubernetes.io/instance: {{ .Release.Name }}
 spec:
-  serviceName: {{ .Release.Name }}
   replicas: 1
+  # One pod at a time on the RWO volume: stop the old pod before starting the new one.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: claude-remote
@@ -35,7 +36,9 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
-            - {name: RC_NAME, value: {{ .Values.remoteControlName | quote }}}
+            {{- with .Values.resumeSessionId }}
+            - {name: RC_RESUME_SESSION_ID, value: {{ . | quote }}}
+            {{- end }}
           ports:
             - {name: ssh, containerPort: 2222}
           securityContext:
@@ -68,6 +71,9 @@ spec:
             - {name: ts-state, mountPath: /var/lib/tailscale}
         {{- end }}
       volumes:
+        - name: home
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.existingClaim | default (printf "%s-home" .Release.Name) }}
         - name: authorized-keys
           secret:
             secretName: {{ .Values.authorizedKeysSecret }}
@@ -78,14 +84,3 @@ spec:
         - name: ts-state
           emptyDir: {}
         {{- end }}
-  volumeClaimTemplates:
-    - metadata:
-        name: home
-      spec:
-        accessModes: [ReadWriteOnce]
-        {{- with .Values.persistence.storageClassName }}
-        storageClassName: {{ . }}
-        {{- end }}
-        resources:
-          requests:
-            storage: {{ .Values.persistence.size }}

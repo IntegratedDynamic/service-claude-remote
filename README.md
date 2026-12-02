@@ -17,7 +17,7 @@ Service is ClusterIP, and a NetworkPolicy lets only the RAC outpost reach sshd.
 | Path | What |
 | --- | --- |
 | `image/` | Dockerfile (Node 22 + `@anthropic-ai/claude-code` + sshd + tmux), unprivileged sshd, entrypoint |
-| `chart/` | StatefulSet (PVC on `/home/claude` = the login survives restarts), Service, NetworkPolicy, optional tailscale sidecar |
+| `chart/` | Deployment (ephemeral pod, PVC on `/home/claude` keeps the login and SSH host key), Service, NetworkPolicy, optional tailscale sidecar |
 | (infra repo) `14-sso/managed/rac.tf` | RAC provider, SSH endpoint, application, group binding, RAC outpost |
 
 ## Deploy
@@ -45,12 +45,14 @@ Open the "Claude (SSH)" tile in authentik, then in the terminal:
 
 ```bash
 claude            # /login → subscription account, finish in your browser
-touch ~/.config/claude-remote/autostart
-claude remote-control   # answer the one-time y/n, check it shows up in claude.ai/code, then Ctrl-C
+exit
 ```
 
-From then on the entrypoint keeps `claude remote-control` alive in tmux session `rc`
-(`tmux attach -t rc` to look at it).
+From then on the entrypoint starts `claude remote-control` in tmux session `rc` on every
+pod start, as a new Remote Control session named after the pod, and keeps it alive. Use
+claude.ai/code or the Claude app for everyday work; SSH is only for `/login`.
+To reattach an older session, set `resumeSessionId` in the chart values (sets
+`RC_RESUME_SESSION_ID`, passed as `--session-id`).
 
 ## Open points to verify live
 
