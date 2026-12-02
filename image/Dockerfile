@@ -25,6 +25,8 @@ COPY gh-app-git-credential.sh /usr/local/bin/gh-app-git-credential.sh
 # PVC, so user settings cannot override it.
 RUN mkdir -p /etc/claude-code
 COPY managed-settings.json /etc/claude-code/managed-settings.json
+# Managed memory: the description of this environment and of the worker role.
+COPY CLAUDE.md /etc/claude-code/CLAUDE.md
 RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/gh-app-token.js /usr/local/bin/gh-app-git-credential.sh
 
 USER claude
