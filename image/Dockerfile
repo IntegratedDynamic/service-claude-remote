@@ -21,6 +21,10 @@ COPY sshd_config /etc/ssh-claude/sshd_config
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY gh-app-token.js /usr/local/bin/gh-app-token.js
 COPY gh-app-git-credential.sh /usr/local/bin/gh-app-git-credential.sh
+# Managed settings: the permission policy, versioned here. Root-owned, outside the
+# PVC, so user settings cannot override it.
+RUN mkdir -p /etc/claude-code
+COPY managed-settings.json /etc/claude-code/managed-settings.json
 RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/gh-app-token.js /usr/local/bin/gh-app-git-credential.sh
 
 USER claude
