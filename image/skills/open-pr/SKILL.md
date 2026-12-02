@@ -1,6 +1,6 @@
 ---
 name: open-pr
-description: Push a branch and open a pull request on a IntegratedDynamic repo from the pod, with the GitHub App token. Use when a change is ready for review.
+description: "Push a branch and open a pull request on a IntegratedDynamic repo from the pod, with the GitHub App token. Use when a change is ready for review."
 ---
 
 # Open a PR

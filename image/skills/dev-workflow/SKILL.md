@@ -1,6 +1,6 @@
 ---
 name: dev-workflow
-description: How work is organised in the IntegratedDynamic repos: one issue per change, one branch and one PR per issue, Closes #n, workers never merge. Use before starting any change.
+description: "How work is organised in the IntegratedDynamic repos: one issue per change, one branch and one PR per issue, Closes #n, workers never merge. Use before starting any change."
 ---
 
 # Dev workflow

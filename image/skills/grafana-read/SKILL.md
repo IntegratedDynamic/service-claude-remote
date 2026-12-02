@@ -1,6 +1,6 @@
 ---
 name: grafana-read
-description: Read-only checks of the cluster's observability through the Grafana MCP server: dashboards, Prometheus and Loki queries, alerts. Use when asked how a service or the cluster is doing.
+description: "Read-only checks of the cluster's observability through the Grafana MCP server: dashboards, Prometheus and Loki queries, alerts. Use when asked how a service or the cluster is doing."
 ---
 
 # Read Grafana
