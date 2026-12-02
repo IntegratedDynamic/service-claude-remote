@@ -6,6 +6,13 @@ image:
 # Environment name shown in claude.ai/code (the machine, shared by all pods).
 remoteControlName: claude-pod
 
+# Permission mode of the Remote Control sessions. Without it, every tool call waits
+# for an approval in claude.ai and the session sits in `waiting`. Values of
+# `claude remote-control --permission-mode`: acceptEdits, auto, bypassPermissions,
+# default, dontAsk, plan.
+remoteControl:
+  permissionMode: auto
+
 # Each pod is ephemeral and starts a new Remote Control session (named after the
 # pod). Set to a session ID to resume that session instead (`claude remote-control
 # --session-id`). Empty = new session.
