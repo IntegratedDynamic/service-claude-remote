@@ -1,4 +1,4 @@
-# GitHub App credentials of the pods (kv/apps/service-claude-remote/claude-remote-github-app,
+# GitHub App credentials of the pods (kv/apps/claude-remote-github-app,
 # Terraform-owned in the infra repo's 11-secrets/openbao/managed): app-id,
 # installation-id and the PEM private key. Mounted (mode 0400) at /etc/github-app in
 # the gh-app-token sidecar only, whose `gh-app-token.js serve` mints short-lived
