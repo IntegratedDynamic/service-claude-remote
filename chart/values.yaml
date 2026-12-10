@@ -47,7 +47,7 @@ grafana:
 # GitHub App the pod uses for git over HTTPS (templates/github-app.yaml). The
 # OpenBao object holds app-id, installation-id and private-key.
 githubApp:
-  openbaoPath: apps/service-claude-remote/claude-remote-github-app
+  openbaoPath: apps/claude-remote-github-app
   secretName: service-claude-remote-github-app
   # Namespaced access: the SecretStore in templates/github-app-store.yaml logs in
   # with this role (infra, 11-secrets/openbao/managed). Not the cluster-wide store.
